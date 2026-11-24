@@ -1,4 +1,4 @@
-package cl.duoc.notariax_backend;
+package cl.duoc.notariax;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
