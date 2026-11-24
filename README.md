@@ -4,8 +4,8 @@ Microservicios en Spring Boot que dan soporte a la aplicación móvil NotariaX (
 
 ## Integrantes
 
-- [Nombre Apellido] - Backend (microservicios Spring Boot)
-- [Nombre Apellido] - Aplicación Android (Kotlin + Jetpack Compose)
+- Vicente Zapata - Backend (microservicios Spring Boot)
+- Brahyan Rojas - Aplicación Android (Kotlin + Jetpack Compose)
 
 ## Funcionalidades
 
@@ -47,9 +47,23 @@ URL base: `http://localhost:8080` (desde el emulador de Android: `http://10.0.2.
 | POST | `/firmas` | Registra una firma | `201` con la firma |
 | GET | `/firmas/tramite/{tramiteId}` | Estado de firma de un trámite | `200` o `404` |
 
-### API externa
+### API externa (consumida por la aplicación Android)
 
-[Completar con la API externa que consume la aplicación Android, con sus endpoints GET y POST.]
+La pantalla Home de la aplicación consume JSONPlaceholder mediante Retrofit y Gson. Es independiente del backend Spring Boot.
+
+URL base: `https://jsonplaceholder.typicode.com/`
+
+GET:
+- `/posts`
+- `/posts/{id}`
+- `/comments`
+- `/albums`
+- `/photos`
+- `/todos`
+- `/users`
+
+POST:
+- `/posts` (publicación de ejemplo, demostrativa: la API responde pero no guarda el registro)
 
 ## Pasos para ejecutar
 
@@ -68,5 +82,5 @@ URL base: `http://localhost:8080` (desde el emulador de Android: `http://10.0.2.
 
 ## Capturas
 
-- APK firmado y archivo `.jks`: [pendiente, se incluye en el README de la aplicación Android].
+- APK firmado y archivo `.jks`: [pendiente].
 - Pruebas de endpoints en Postman: [pendiente].
