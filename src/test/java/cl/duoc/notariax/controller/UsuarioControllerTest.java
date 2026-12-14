@@ -117,7 +117,17 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void recuperarDevuelveOk() {
+    void recuperarDevuelveOkSiElEmailExiste() {
+        when(usuarioRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(new Usuario(RUT, "Juan Pérez", EMAIL, "1234")));
+
         assertEquals(HttpStatus.OK, controller.recuperar(new RecuperarClaveRequest(EMAIL)).getStatusCode());
+    }
+
+    @Test
+    void recuperarDevuelveNotFoundSiElEmailNoExiste() {
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+        assertEquals(HttpStatus.NOT_FOUND, controller.recuperar(new RecuperarClaveRequest(EMAIL)).getStatusCode());
     }
 }

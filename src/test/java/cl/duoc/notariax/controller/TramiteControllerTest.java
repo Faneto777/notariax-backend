@@ -7,8 +7,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cl.duoc.notariax.dto.TramiteRequest;
+import cl.duoc.notariax.dto.TramiteResponse;
 import cl.duoc.notariax.model.Tramite;
 import cl.duoc.notariax.repository.TramiteRepository;
+import cl.duoc.notariax.repository.UsuarioRepository;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,28 +25,61 @@ import org.springframework.http.ResponseEntity;
 @ExtendWith(MockitoExtension.class)
 class TramiteControllerTest {
 
+    private static final String RUT = "12345678-9";
+
     @Mock
     private TramiteRepository tramiteRepository;
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
 
     private TramiteController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new TramiteController(tramiteRepository);
+        controller = new TramiteController(tramiteRepository, usuarioRepository);
     }
 
     @Test
-    void crearAsignaFechaDeCreacionSiNoVieneYLimpiaId() {
-        Tramite tramite = new Tramite();
-        tramite.setId(99L);
-        tramite.setTipoTramite("Poder");
+    void crearAsignaRutEstadoPendienteYFecha() {
+        when(usuarioRepository.existsById(RUT)).thenReturn(true);
         when(tramiteRepository.save(any(Tramite.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ResponseEntity<Tramite> respuesta = controller.crear(tramite);
+        ResponseEntity<TramiteResponse> respuesta = controller.crear(new TramiteRequest(RUT, "Poder", "Sin antecedentes", true));
 
         assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
-        assertEquals(null, respuesta.getBody().getId());
-        assertNotNull(respuesta.getBody().getFechaCreacion());
+        assertEquals(RUT, respuesta.getBody().rut());
+        assertEquals("PENDIENTE", respuesta.getBody().estado());
+        assertNotNull(respuesta.getBody().fechaCreacion());
+    }
+
+    @Test
+    void crearRechazaUsuarioInexistente() {
+        when(usuarioRepository.existsById(RUT)).thenReturn(false);
+
+        ResponseEntity<TramiteResponse> respuesta = controller.crear(new TramiteRequest(RUT, "Poder", "Sin antecedentes", true));
+
+        assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
+        verify(tramiteRepository, never()).save(any(Tramite.class));
+    }
+
+    @Test
+    void listarFiltraPorRut() {
+        Tramite tramite = new Tramite();
+        tramite.setRut(RUT);
+        when(tramiteRepository.findByRut(RUT)).thenReturn(List.of(tramite));
+
+        List<TramiteResponse> respuesta = controller.listar(RUT);
+
+        assertEquals(1, respuesta.size());
+        assertEquals(RUT, respuesta.get(0).rut());
+    }
+
+    @Test
+    void listarSinRutDevuelveTodos() {
+        when(tramiteRepository.findAll()).thenReturn(List.of(new Tramite(), new Tramite()));
+
+        assertEquals(2, controller.listar(null).size());
     }
 
     @Test
@@ -53,18 +90,18 @@ class TramiteControllerTest {
     }
 
     @Test
-    void actualizarCambiaEstadoDelTramite() {
+    void actualizarNoCambiaElEstado() {
         Tramite existente = new Tramite();
-        existente.setEstado("PENDIENTE");
-        Tramite datos = new Tramite();
-        datos.setEstado("FIRMADO");
+        existente.setRut(RUT);
+        existente.setEstado("FIRMADO");
         when(tramiteRepository.findById(1L)).thenReturn(Optional.of(existente));
         when(tramiteRepository.save(existente)).thenReturn(existente);
 
-        ResponseEntity<Tramite> respuesta = controller.actualizar(1L, datos);
+        ResponseEntity<TramiteResponse> respuesta = controller.actualizar(1L, new TramiteRequest(RUT, "Poder", "Actualizado", false));
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals("FIRMADO", respuesta.getBody().getEstado());
+        assertEquals("FIRMADO", respuesta.getBody().estado());
+        assertEquals("Actualizado", respuesta.getBody().antecedentes());
     }
 
     @Test

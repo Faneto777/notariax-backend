@@ -14,6 +14,7 @@ public class Tramite {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private String rut;
     private String tipoTramite;
     private String antecedentes;
     private Boolean documentoAdjunto;
@@ -25,6 +26,9 @@ public class Tramite {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public String getRut() { return rut; }
+    public void setRut(String rut) { this.rut = rut; }
 
     public String getTipoTramite() { return tipoTramite; }
     public void setTipoTramite(String tipoTramite) { this.tipoTramite = tipoTramite; }

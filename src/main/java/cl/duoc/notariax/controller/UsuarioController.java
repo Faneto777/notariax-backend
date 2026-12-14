@@ -6,6 +6,7 @@ import cl.duoc.notariax.dto.UsuarioRequest;
 import cl.duoc.notariax.dto.UsuarioResponse;
 import cl.duoc.notariax.model.Usuario;
 import cl.duoc.notariax.repository.UsuarioRepository;
+import jakarta.validation.Valid;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +30,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<UsuarioResponse> registrar(@RequestBody UsuarioRequest request) {
+    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody UsuarioRequest request) {
         if (usuarioRepository.existsById(request.rut())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
@@ -38,7 +39,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<UsuarioResponse> login(@Valid @RequestBody LoginRequest request) {
         return usuarioRepository.findByEmail(request.email())
                 .filter(usuario -> Objects.equals(usuario.getPassword(), request.password()))
                 .map(usuario -> ResponseEntity.ok(toResponse(usuario)))
@@ -46,7 +47,10 @@ public class UsuarioController {
     }
 
     @PostMapping("/recuperar")
-    public ResponseEntity<Void> recuperar(@RequestBody RecuperarClaveRequest request) {
+    public ResponseEntity<Void> recuperar(@Valid @RequestBody RecuperarClaveRequest request) {
+        if (usuarioRepository.findByEmail(request.email()).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok().build();
     }
 
@@ -58,7 +62,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{rut}")
-    public ResponseEntity<UsuarioResponse> actualizar(@PathVariable String rut, @RequestBody UsuarioRequest datos) {
+    public ResponseEntity<UsuarioResponse> actualizar(@PathVariable String rut, @Valid @RequestBody UsuarioRequest datos) {
         return usuarioRepository.findById(rut)
                 .map(existente -> {
                     existente.setNombreCompleto(datos.nombreCompleto());

@@ -35,7 +35,7 @@ URL base: `http://localhost:8080` (desde el emulador de Android: `http://10.0.2.
 | Método | Ruta | Descripción | Respuesta |
 |---|---|---|---|
 | POST | `/tramites` | Crea un trámite | `201` con el trámite |
-| GET | `/tramites` | Lista los trámites | `200` con la lista |
+| GET | `/tramites?rut={rut}` | Lista los trámites de un RUT (sin `rut` lista todos) | `200` con la lista |
 | GET | `/tramites/{id}` | Obtiene un trámite | `200` o `404` |
 | PUT | `/tramites/{id}` | Actualiza un trámite | `200` o `404` |
 | DELETE | `/tramites/{id}` | Elimina un trámite | `204` o `404` |
@@ -44,7 +44,7 @@ URL base: `http://localhost:8080` (desde el emulador de Android: `http://10.0.2.
 
 | Método | Ruta | Descripción | Respuesta |
 |---|---|---|---|
-| POST | `/firmas` | Registra una firma | `201` con la firma |
+| POST | `/firmas` | Registra la firma de un trámite con `tokenPin` (`FirmaRequest`) | `201` con la firma, `404` si el trámite no existe, `409` si ya está firmado |
 | GET | `/firmas/tramite/{tramiteId}` | Estado de firma de un trámite | `200` o `404` |
 
 ### API externa (consumida por la aplicación Android)
